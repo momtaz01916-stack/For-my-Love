@@ -1,0 +1,883 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday Tanisha! 🎂❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Pacifico for cute headers, Quicksand for soft readable body text -->
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for the celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* Custom Fonts & Base Styles */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #fff5f7 0%, #ffe6eb 45%, #ffd9e2 80%, #fce1d8 100%);
+            overflow-x: hidden;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-pacifico {
+            font-family: 'Pacifico', cursive;
+        }
+
+        /* Floating Hearts Background Animation */
+        @keyframes floatUp {
+            0% {
+                transform: translateY(105vh) scale(0.6) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.75;
+            }
+            85% {
+                opacity: 0.75;
+            }
+            100% {
+                transform: translateY(-15vh) scale(1.1) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .floating-heart {
+            position: fixed;
+            bottom: -50px;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUp linear infinite;
+        }
+
+        /* Gentle Bounce & Pulse Animations */
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .animate-gentle-bounce {
+            animation: gentleBounce 2.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.12); }
+            40% { transform: scale(1); }
+            60% { transform: scale(1.12); }
+        }
+
+        .animate-heartbeat {
+            animation: heartbeat 1.8s infinite;
+        }
+
+        /* Candle Flame Flicker & Smoke Animation */
+        @keyframes flicker {
+            0%, 100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+            25% { transform: scale(1.08) rotate(2deg); opacity: 0.92; }
+            50% { transform: scale(0.95) rotate(-1deg); opacity: 1; }
+            75% { transform: scale(1.05) rotate(1.5deg); opacity: 0.95; }
+        }
+
+        .candle-flame {
+            transform-origin: bottom center;
+            animation: flicker 0.9s ease-in-out infinite;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .candle-flame.blown-out {
+            opacity: 0;
+            transform: scale(0);
+            animation: none;
+        }
+
+        @keyframes smokeRise {
+            0% { transform: translateY(0) scale(0.5); opacity: 0.8; }
+            100% { transform: translateY(-28px) scale(1.6); opacity: 0; }
+        }
+
+        .smoke-puff {
+            opacity: 0;
+        }
+
+        .smoke-puff.active {
+            animation: smokeRise 1.4s ease-out forwards;
+        }
+
+        /* Cute Envelope CSS */
+        .envelope-wrapper {
+            position: relative;
+            width: 260px;
+            height: 170px;
+            background: #ff758f;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(255, 77, 109, 0.25);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-wrapper:active {
+            transform: scale(0.96);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 130px solid transparent;
+            border-right: 130px solid transparent;
+            border-top: 95px solid #ff4d6d;
+            border-radius: 12px 12px 0 0;
+            transform-origin: top;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.6s;
+            z-index: 30;
+        }
+
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 10;
+        }
+
+        .envelope-pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 130px solid #ff8fa3;
+            border-right: 130px solid #ff8fa3;
+            border-bottom: 90px solid #ffb3c1;
+            border-radius: 0 0 12px 12px;
+            z-index: 20;
+        }
+
+        .envelope-letter {
+            position: absolute;
+            bottom: 10px;
+            left: 15px;
+            width: 230px;
+            height: 145px;
+            background: #fffdfb;
+            border-radius: 10px;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.2s;
+            z-index: 15;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .envelope-wrapper.open .envelope-letter {
+            transform: translateY(-75px);
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 44px;
+            height: 44px;
+            background: #c9184a;
+            border-radius: 50%;
+            z-index: 35;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(201, 24, 74, 0.4);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .envelope-wrapper.open .wax-seal {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.5);
+            pointer-events: none;
+        }
+
+        /* Smooth Stage Transitions */
+        .stage {
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .stage.hidden-stage {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px) scale(0.96);
+            position: absolute;
+        }
+        .stage.active-stage {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+            position: relative;
+        }
+
+        /* Glassmorphism Card */
+        .cute-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 182, 193, 0.6);
+            box-shadow: 0 20px 40px -15px rgba(255, 77, 109, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen w-full flex flex-col items-center justify-center relative overflow-hidden text-rose-900">
+
+    <!-- Floating Hearts Container -->
+    <div id="hearts-container" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- Sound Toggle Button (Top Right) -->
+    <button id="sound-toggle" aria-label="Toggle Birthday Melody" class="fixed top-4 right-4 z-50 bg-white/85 backdrop-blur-md px-3.5 py-2.5 rounded-full shadow-md border border-pink-200 text-rose-500 active:scale-90 transition flex items-center space-x-1.5">
+        <span id="sound-icon" class="text-base">🔇</span>
+        <span id="sound-label" class="text-xs font-bold text-rose-600">Music</span>
+    </button>
+
+    <!-- Main Mobile Phone Container (max-width 430px centered) -->
+    <main class="w-full max-w-[430px] min-h-screen sm:min-h-[86vh] sm:rounded-[2.5rem] sm:border-4 sm:border-white/90 sm:shadow-2xl relative z-10 flex flex-col items-center justify-center p-5 overflow-hidden">
+
+        <!-- STAGE 1: WELCOME & BIRTHDAY ENVELOPE SCREEN -->
+        <section id="stage-1" class="stage active-stage w-full flex flex-col items-center justify-center text-center space-y-6">
+            <!-- Cute Animated Teddy Bear Holding a Birthday Cupcake SVG -->
+            <div class="animate-gentle-bounce">
+                <svg width="110" height="115" viewBox="0 0 130 135" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Party Hat -->
+                    <polygon points="65,4 49,34 81,34" fill="#FF4D6D"/>
+                    <line x1="55" y1="22" x2="75" y2="22" stroke="#FFD166" stroke-width="3"/>
+                    <line x1="59" y1="14" x2="71" y2="14" stroke="#FFF" stroke-width="2.5"/>
+                    <circle cx="65" cy="4" r="4.5" fill="#FFD166"/>
+
+                    <!-- Ears -->
+                    <circle cx="35" cy="42" r="16" fill="#C68B59"/>
+                    <circle cx="35" cy="42" r="9" fill="#F3D5B5"/>
+                    <circle cx="95" cy="42" r="16" fill="#C68B59"/>
+                    <circle cx="95" cy="42" r="9" fill="#F3D5B5"/>
+
+                    <!-- Head -->
+                    <ellipse cx="65" cy="70" rx="38" ry="33" fill="#D49A6A"/>
+                    <!-- Snout -->
+                    <ellipse cx="65" cy="78" rx="15" ry="11" fill="#F3D5B5"/>
+                    <!-- Nose -->
+                    <ellipse cx="65" cy="74" rx="5.5" ry="4" fill="#4A2E1B"/>
+                    <!-- Happy Smile -->
+                    <path d="M58 82 Q65 88 72 82" stroke="#4A2E1B" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+                    <!-- Eyes -->
+                    <circle cx="51" cy="62" r="4" fill="#2B1B12"/>
+                    <circle cx="52" cy="61" r="1.5" fill="white"/>
+                    <circle cx="79" cy="62" r="4" fill="#2B1B12"/>
+                    <circle cx="80" cy="61" r="1.5" fill="white"/>
+
+                    <!-- Blush -->
+                    <ellipse cx="43" cy="71" rx="5.5" ry="3" fill="#FF8FA3" opacity="0.75"/>
+                    <ellipse cx="87" cy="71" rx="5.5" ry="3" fill="#FF8FA3" opacity="0.75"/>
+
+                    <!-- Cute Birthday Cupcake Held -->
+                    <!-- Cupcake Wrapper -->
+                    <polygon points="51,112 79,112 75,129 55,129" fill="#FF758F"/>
+                    <line x1="58" y1="112" x2="59" y2="129" stroke="#FF4D6D" stroke-width="1.5"/>
+                    <line x1="65" y1="112" x2="65" y2="129" stroke="#FF4D6D" stroke-width="1.5"/>
+                    <line x1="72" y1="112" x2="71" y2="129" stroke="#FF4D6D" stroke-width="1.5"/>
+                    <!-- Frosting -->
+                    <path d="M48 112 C48 103 56 101 65 101 C74 101 82 103 82 112 Z" fill="#FFFDFB"/>
+                    <circle cx="58" cy="106" r="1.5" fill="#FF4D6D"/>
+                    <circle cx="71" cy="107" r="1.5" fill="#FFD166"/>
+                    <circle cx="65" cy="104" r="1.5" fill="#4CC9F0"/>
+                    <!-- Tiny Candle -->
+                    <rect x="63.5" y="92" width="3" height="9" rx="1" fill="#FFD166"/>
+                    <!-- Glowing Flame -->
+                    <path d="M65 83 C68 87 68 90 65 92 C62 90 62 87 65 83 Z" fill="#FF9F1C" class="candle-flame"/>
+                    <circle cx="65" cy="89" r="1.3" fill="#FFF3B0"/>
+                </svg>
+            </div>
+
+            <div class="space-y-2">
+                <span class="inline-block bg-pink-200/85 text-rose-700 text-xs font-bold px-3.5 py-1 rounded-full tracking-wider uppercase shadow-xs">✨ Special Birthday Edition ✨</span>
+                <h1 class="font-pacifico text-3xl sm:text-4xl text-rose-600 drop-shadow-sm leading-tight">Happy Birthday, Tanisha! 🎂💖</h1>
+                <p class="text-rose-800/85 text-sm sm:text-base font-medium px-3">A little surprise made just for you...</p>
+            </div>
+
+            <!-- Interactive Envelope -->
+            <div class="pt-4 pb-1 flex flex-col items-center">
+                <div id="envelope" class="envelope-wrapper" role="button" tabindex="0" aria-label="Open birthday card">
+                    <div class="envelope-flap"></div>
+                    <div class="wax-seal">
+                        <span class="text-white text-lg">💌</span>
+                    </div>
+                    <div class="envelope-letter">
+                        <p class="font-pacifico text-rose-500 text-lg">For My Tanuu 🎂</p>
+                        <p class="text-xs text-rose-700 mt-1 font-semibold">Opening your birthday wishes...</p>
+                    </div>
+                    <div class="envelope-pocket"></div>
+                </div>
+            </div>
+
+            <button id="open-envelope-btn" class="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white text-sm font-bold py-3 px-6 rounded-full shadow-lg shadow-rose-300/50 active:scale-95 transition animate-pulse">
+                Tap to Open Your Birthday Card 💌
+            </button>
+        </section>
+
+        <!-- STAGE 2: INTERACTIVE BIRTHDAY LOVE NOTES CAROUSEL -->
+        <section id="stage-2" class="stage hidden-stage w-full flex flex-col items-center justify-center text-center space-y-5">
+            <div class="w-full cute-card rounded-3xl p-6 sm:p-7 flex flex-col items-center justify-between min-h-[390px] relative overflow-hidden">
+                <!-- Progress Dots -->
+                <div id="note-dots" class="flex space-x-2 mb-3"></div>
+
+                <!-- Note Emoji / Icon -->
+                <div id="note-emoji" class="text-5xl my-1 animate-gentle-bounce transition-transform duration-300">🎂</div>
+
+                <!-- Note Content -->
+                <div class="space-y-3 my-auto w-full">
+                    <h2 id="note-title" class="font-pacifico text-2xl sm:text-3xl text-rose-600">My Sweetest Tanuu</h2>
+                    <div id="note-text" class="text-rose-900/90 text-sm sm:text-base leading-relaxed font-medium">
+                        To my sweetest Tanuu — today is all about celebrating the most amazing girl in my life.
+                    </div>
+                </div>
+
+                <!-- Next Note Button -->
+                <button id="next-note-btn" class="mt-5 w-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold py-3.5 px-5 rounded-2xl shadow-lg shadow-rose-300/50 active:scale-95 transition flex items-center justify-center space-x-2">
+                    <span id="next-note-label">Next Birthday Note</span>
+                    <span id="next-note-icon">💖</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- STAGE 3: PLAYFUL INTERACTIVE BIRTHDAY QUESTION -->
+        <section id="stage-3" class="stage hidden-stage w-full flex flex-col items-center justify-center text-center space-y-6">
+            <div class="w-full cute-card rounded-3xl p-6 sm:p-7 flex flex-col items-center space-y-5 relative">
+                <!-- Cute Blushing Reaction -->
+                <div class="text-6xl animate-heartbeat">🥺👉👈</div>
+
+                <div class="space-y-2">
+                    <h2 class="font-pacifico text-2xl sm:text-3xl text-rose-600">One Birthday Promise...</h2>
+                    <p class="text-rose-800 text-base sm:text-lg font-semibold leading-snug">
+                        Will you stay mine forever & let me celebrate every birthday with you, Tanuu?
+                    </p>
+                    <p id="pleading-text" class="text-xs text-rose-500 font-bold h-4 transition-all"></p>
+                </div>
+
+                <!-- Playful Buttons Area -->
+                <div id="playground" class="w-full h-44 relative flex items-center justify-center gap-3 mt-1">
+                    <!-- YES Button -->
+                    <button id="yes-btn" class="z-20 bg-gradient-to-r from-rose-500 to-red-500 text-white font-bold text-base sm:text-lg py-3.5 px-6 rounded-2xl shadow-xl shadow-rose-400/40 active:scale-95 transition-all duration-200">
+                        Yes, Forever! 💖
+                    </button>
+
+                    <!-- NO Button (Runs away playfully!) -->
+                    <button id="no-btn" class="z-20 bg-white text-rose-400 border-2 border-rose-200 font-bold text-sm sm:text-base py-3 px-5 rounded-2xl shadow-sm transition-all duration-200 whitespace-nowrap">
+                        No 🙈
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STAGE 4: BIRTHDAY CAKE BLOW & GRAND FINALE KEEPSAKE -->
+        <section id="stage-4" class="stage hidden-stage w-full flex flex-col items-center justify-center text-center space-y-4 py-2">
+            <div class="w-full cute-card rounded-3xl p-5 sm:p-6 flex flex-col items-center space-y-4 relative overflow-hidden">
+                <!-- Decorative Top Ribbon -->
+                <div class="bg-rose-100 text-rose-600 text-xs font-bold px-4 py-1 rounded-full">
+                    🎉 Happy Birthday My Love! 🎉
+                </div>
+
+                <!-- Interactive Birthday Cake SVG -->
+                <div class="flex flex-col items-center">
+                    <svg id="birthday-cake-svg" width="130" height="115" viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="cursor-pointer">
+                        <!-- Smoke Puffs (Shown when candle is blown out) -->
+                        <circle id="smoke-1" cx="70" cy="24" r="4" fill="#CBD5E1" class="smoke-puff"/>
+                        <circle id="smoke-2" cx="66" cy="18" r="5" fill="#E2E8F0" class="smoke-puff" style="animation-delay: 0.15s;"/>
+                        <circle id="smoke-3" cx="74" cy="14" r="4" fill="#CBD5E1" class="smoke-puff" style="animation-delay: 0.3s;"/>
+
+                        <!-- Candle Flame -->
+                        <g id="cake-flame" class="candle-flame">
+                            <path d="M70 10 C75 18 75 24 70 27 C65 24 65 18 70 10 Z" fill="#FF9F1C"/>
+                            <path d="M70 15 C72.5 19 72.5 23 70 25 C67.5 23 67.5 19 70 15 Z" fill="#FFF3B0"/>
+                        </g>
+
+                        <!-- Candle Stick -->
+                        <rect x="67" y="27" width="6" height="18" rx="2" fill="#FFD166"/>
+                        <line x1="67" y1="32" x2="73" y2="35" stroke="#FF4D6D" stroke-width="2"/>
+                        <line x1="67" y1="38" x2="73" y2="41" stroke="#FF4D6D" stroke-width="2"/>
+
+                        <!-- Top Cake Tier -->
+                        <rect x="38" y="45" width="64" height="26" rx="8" fill="#FFB3C1"/>
+                        <!-- Top Frosting Drips -->
+                        <path d="M38 51 C38 45 44 45 50 45 L90 45 C96 45 102 45 102 51 C102 56 97 57 95 53 C93 49 89 58 85 58 C81 58 79 50 75 50 C71 50 69 59 65 59 C61 59 59 50 55 50 C51 50 49 57 45 57 C41 57 38 55 38 51 Z" fill="#FFFDFB"/>
+
+                        <!-- Bottom Cake Tier -->
+                        <rect x="22" y="71" width="96" height="32" rx="10" fill="#FF758F"/>
+                        <!-- Bottom Frosting Drips -->
+                        <path d="M22 77 C22 71 28 71 34 71 L106 71 C112 71 118 71 118 77 C118 82 113 83 110 79 C107 75 103 85 98 85 C93 85 90 76 85 76 C80 76 77 86 70 86 C63 86 60 76 55 76 C50 76 47 85 42 85 C37 85 33 75 30 79 C27 83 22 82 22 77 Z" fill="#FFF0F3"/>
+
+                        <!-- Cute Hearts on Cake -->
+                        <circle cx="45" cy="93" r="2.5" fill="#FFD166"/>
+                        <circle cx="70" cy="94" r="3" fill="#FFFDFB"/>
+                        <circle cx="95" cy="93" r="2.5" fill="#FFD166"/>
+
+                        <!-- Cake Plate -->
+                        <rect x="12" y="103" width="116" height="7" rx="3.5" fill="#F8EDEB" stroke="#FCD5CE" stroke-width="1.5"/>
+                    </svg>
+
+                    <button id="blow-candle-btn" class="mt-1 bg-amber-400 hover:bg-amber-500 text-rose-950 text-xs sm:text-sm font-bold py-2 px-4 rounded-full shadow-md active:scale-95 transition">
+                        Make a Wish & Blow the Candle 🕯️
+                    </button>
+                    <p id="wish-granted-text" class="hidden text-xs font-bold text-rose-600 mt-1 animate-bounce">
+                        ✨ May all your wishes come true, Tanuu! ✨
+                    </p>
+                </div>
+
+                <!-- Keepsake Birthday Letter Card -->
+                <div class="bg-rose-50/95 border border-pink-200 rounded-2xl p-4 text-left space-y-2 shadow-inner w-full">
+                    <p class="font-pacifico text-rose-600 text-lg">Happy Birthday, my dear Tanisha! ❤️</p>
+                    <p class="text-rose-900 text-xs sm:text-sm leading-relaxed font-medium">
+                        Wishing you endless happiness and all the best in life. May your life be filled with beauty, joy, and countless reasons to smile—you are always in my prayers.
+                    </p>
+                    <p class="text-rose-900 text-xs sm:text-sm leading-relaxed font-medium">
+                        Remember that I am always right here beside you, no matter what.
+                    </p>
+                    <p class="text-rose-600 text-sm sm:text-base font-bold pt-0.5">
+                        I love you so, so much, my Tanuu! 💕
+                    </p>
+                </div>
+
+                <!-- Send Virtual Birthday Hug Button -->
+                <button id="hug-btn" class="w-full bg-gradient-to-r from-pink-500 via-rose-500 to-red-500 text-white font-bold py-3 px-5 rounded-2xl shadow-lg shadow-rose-400/40 active:scale-95 transition flex items-center justify-center space-x-2 text-sm sm:text-base">
+                    <span>Send a Giant Birthday Hug</span>
+                    <span class="text-xl">🤗</span>
+                </button>
+
+                <button id="replay-btn" class="text-xs font-bold text-rose-400 hover:text-rose-600 underline">
+                    Replay Surprise ↺
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Toast Notification (No alert() used!) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-rose-600 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300 transform translate-y-4 whitespace-nowrap">
+        🤗 Giant warm birthday hug sent to Tanuu! ❤️
+    </div>
+
+    <script>
+        // --- 1. WEB AUDIO API ROMANTIC BIRTHDAY MELODY & CHIMES ---
+        let soundEnabled = false;
+        let audioCtx = null;
+        let melodyTimeout = null;
+        let isPlayingMelody = false;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, duration = 0.35, startTime = 0, gainVal = 0.12) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime + startTime;
+
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+
+                // Soft music-box envelope
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + duration + 0.05);
+            } catch (e) {
+                console.warn("Web Audio skipped:", e);
+            }
+        }
+
+        function playChime(freqs = [523.25, 659.25, 783.99]) {
+            if (!soundEnabled) return;
+            freqs.forEach((f, idx) => {
+                playTone(f, 0.4, idx * 0.09, 0.12);
+            });
+        }
+
+        // Gentle Music-Box "Happy Birthday" Loop
+        const birthdayMelody = [
+            { f: 261.63, d: 0.35 }, { f: 261.63, d: 0.25 }, { f: 293.66, d: 0.6 }, { f: 261.63, d: 0.6 }, { f: 349.23, d: 0.6 }, { f: 329.63, d: 1.0 },
+            { f: 261.63, d: 0.35 }, { f: 261.63, d: 0.25 }, { f: 293.66, d: 0.6 }, { f: 261.63, d: 0.6 }, { f: 392.00, d: 0.6 }, { f: 349.23, d: 1.0 },
+            { f: 261.63, d: 0.35 }, { f: 261.63, d: 0.25 }, { f: 523.25, d: 0.6 }, { f: 440.00, d: 0.6 }, { f: 349.23, d: 0.6 }, { f: 329.63, d: 0.6 }, { f: 293.66, d: 1.0 },
+            { f: 466.16, d: 0.35 }, { f: 466.16, d: 0.25 }, { f: 440.00, d: 0.6 }, { f: 349.23, d: 0.6 }, { f: 392.00, d: 0.6 }, { f: 349.23, d: 1.2 }
+        ];
+
+        function startBirthdayMelodyLoop(index = 0) {
+            if (!soundEnabled || !isPlayingMelody) return;
+            const note = birthdayMelody[index];
+            // Play an octave higher for a sweet music-box timbre
+            playTone(note.f * 2, note.d * 1.1, 0, 0.07);
+
+            const nextIndex = (index + 1) % birthdayMelody.length;
+            const pause = nextIndex === 0 ? 1200 : note.d * 1000;
+            melodyTimeout = setTimeout(() => startBirthdayMelodyLoop(nextIndex), pause);
+        }
+
+        function stopBirthdayMelodyLoop() {
+            isPlayingMelody = false;
+            clearTimeout(melodyTimeout);
+        }
+
+        const soundToggleBtn = document.getElementById('sound-toggle');
+        const soundIcon = document.getElementById('sound-icon');
+
+        soundToggleBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) {
+                getAudioContext();
+                soundIcon.textContent = '🔊';
+                isPlayingMelody = true;
+                startBirthdayMelodyLoop(0);
+            } else {
+                soundIcon.textContent = '🔇';
+                stopBirthdayMelodyLoop();
+            }
+        });
+
+        // --- 2. FLOATING HEARTS, SPARKLES & BALLOONS BACKGROUND ---
+        const heartsContainer = document.getElementById('hearts-container');
+        const floatingIcons = ['❤️', '💖', '💕', '🎈', '✨', '🌸', '🎂'];
+
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.textContent = floatingIcons[Math.floor(Math.random() * floatingIcons.length)];
+
+            const size = Math.random() * 18 + 14;
+            const left = Math.random() * 94;
+            const duration = Math.random() * 6 + 6;
+
+            heart.style.fontSize = `${size}px`;
+            heart.style.left = `${left}vw`;
+            heart.style.animationDuration = `${duration}s`;
+
+            heartsContainer.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, duration * 1000);
+        }
+
+        setInterval(createFloatingHeart, 650);
+        for (let i = 0; i < 8; i++) {
+            setTimeout(createFloatingHeart, i * 300);
+        }
+
+        // --- 3. STAGE NAVIGATION HELPER ---
+        function switchStage(fromId, toId) {
+            const fromEl = document.getElementById(fromId);
+            const toEl = document.getElementById(toId);
+
+            fromEl.classList.remove('active-stage');
+            fromEl.classList.add('hidden-stage');
+
+            setTimeout(() => {
+                toEl.classList.remove('hidden-stage');
+                toEl.classList.add('active-stage');
+            }, 350);
+        }
+
+        // --- 4. STAGE 1: BIRTHDAY ENVELOPE INTERACTION ---
+        const envelope = document.getElementById('envelope');
+        const openEnvelopeBtn = document.getElementById('open-envelope-btn');
+        let envelopeOpened = false;
+
+        function openBirthdayEnvelope() {
+            if (envelopeOpened) return;
+            envelopeOpened = true;
+            envelope.classList.add('open');
+            openEnvelopeBtn.textContent = "Opening Your Card... ✨";
+            openEnvelopeBtn.classList.remove('animate-pulse');
+            playChime([523.25, 659.25, 783.99, 1046.50]);
+
+            setTimeout(() => {
+                switchStage('stage-1', 'stage-2');
+            }, 1250);
+        }
+
+        envelope.addEventListener('click', openBirthdayEnvelope);
+        openEnvelopeBtn.addEventListener('click', openBirthdayEnvelope);
+
+        // --- 5. STAGE 2: INTERACTIVE BIRTHDAY LOVE NOTES CAROUSEL ---
+        const loveNotes = [
+            {
+                emoji: "🎂",
+                title: "My Sweetest Tanuu",
+                html: `<p>To my sweetest <strong>Tanuu</strong> — today is all about celebrating the most amazing girl in my life. ✨</p>`
+            },
+            {
+                emoji: "🌟",
+                title: "3 Birthday Wishes For You",
+                html: `<p>Your smile makes every single day brighter. Here are 3 little birthday wishes for you:</p>
+                       <ul class="text-left bg-pink-50/90 rounded-2xl p-3.5 mt-2 space-y-1.5 text-sm border border-pink-100">
+                           <li>💖 <strong>Endless happiness</strong> every single day</li>
+                           <li>✨ <strong>All your big dreams</strong> coming true</li>
+                           <li>🥰 <strong>Lots and lots of love</strong> always!</li>
+                       </ul>`
+            },
+            {
+                emoji: "💌",
+                title: "From My Heart To Yours",
+                html: `<div class="text-left bg-rose-50/90 rounded-2xl p-3.5 space-y-2 border border-pink-200 text-xs sm:text-sm leading-relaxed">
+                           <p class="font-bold text-rose-600">Happy Birthday, my dear Tanisha! ❤️</p>
+                           <p>Wishing you endless happiness and all the best in life. May your life be filled with beauty, joy, and countless reasons to smile—you are always in my prayers.</p>
+                           <p>Remember that I am always right here beside you, no matter what.</p>
+                           <p class="font-bold text-rose-600">I love you so, so much, my Tanuu! 💕</p>
+                       </div>`
+            }
+        ];
+
+        let currentNoteIndex = 0;
+        const noteDotsContainer = document.getElementById('note-dots');
+        const noteEmojiEl = document.getElementById('note-emoji');
+        const noteTitleEl = document.getElementById('note-title');
+        const noteTextEl = document.getElementById('note-text');
+        const nextNoteBtn = document.getElementById('next-note-btn');
+        const nextNoteLabel = document.getElementById('next-note-label');
+        const nextNoteIcon = document.getElementById('next-note-icon');
+
+        function renderDots() {
+            noteDotsContainer.innerHTML = '';
+            loveNotes.forEach((_, idx) => {
+                const dot = document.createElement('span');
+                dot.className = `h-2.5 rounded-full transition-all duration-300 ${
+                    idx === currentNoteIndex ? 'w-7 bg-rose-500' : 'w-2.5 bg-pink-200'
+                }`;
+                noteDotsContainer.appendChild(dot);
+            });
+        }
+
+        function updateNoteCard() {
+            renderDots();
+            const note = loveNotes[currentNoteIndex];
+
+            noteEmojiEl.style.transform = 'scale(0.5)';
+            setTimeout(() => {
+                noteEmojiEl.textContent = note.emoji;
+                noteTitleEl.textContent = note.title;
+                noteTextEl.innerHTML = note.html;
+                noteEmojiEl.style.transform = 'scale(1)';
+            }, 150);
+
+            if (currentNoteIndex === loveNotes.length - 1) {
+                nextNoteLabel.textContent = "One Last Birthday Question...";
+                nextNoteIcon.textContent = "✨";
+            } else {
+                nextNoteLabel.textContent = "Next Birthday Note";
+                nextNoteIcon.textContent = "💖";
+            }
+        }
+
+        renderDots();
+
+        nextNoteBtn.addEventListener('click', () => {
+            playChime([659.25, 783.99]);
+            if (currentNoteIndex < loveNotes.length - 1) {
+                currentNoteIndex++;
+                updateNoteCard();
+            } else {
+                switchStage('stage-2', 'stage-3');
+            }
+        });
+
+        // --- 6. STAGE 3: PLAYFUL INTERACTIVE BIRTHDAY QUESTION ---
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const playground = document.getElementById('playground');
+        const pleadingText = document.getElementById('pleading-text');
+
+        const noButtonLabels = [
+            "Are you sure? 🥺",
+            "Try again Tanuu! 😜",
+            "Not allowed! 💖",
+            "Catch me if you can! 😂",
+            "Wrong button cutie! 🥰"
+        ];
+
+        const funnyPleas = [
+            "Hey! Look at the big pink button! 🥺",
+            "Nice try Tanuu, you can't click No! 😜",
+            "My heart only accepts 'Yes, Forever!' 💖",
+            "Too slow! Just tap Yes already! 🥰"
+        ];
+
+        let noTapCount = 0;
+        let yesScale = 1;
+
+        function dodgeNoButton(e) {
+            if (e) e.preventDefault();
+            playChime([392.00, 329.63]);
+
+            noBtn.textContent = noButtonLabels[noTapCount % noButtonLabels.length];
+            pleadingText.textContent = funnyPleas[noTapCount % funnyPleas.length];
+
+            const maxX = Math.max(10, playground.clientWidth - noBtn.offsetWidth - 8);
+            const maxY = Math.max(10, playground.clientHeight - noBtn.offsetHeight - 8);
+
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+
+            // Grow the YES button slightly each time
+            yesScale = Math.min(1.4, yesScale + 0.08);
+            yesBtn.style.transform = `scale(${yesScale})`;
+
+            noTapCount++;
+        }
+
+        noBtn.addEventListener('touchstart', dodgeNoButton, { passive: false });
+        noBtn.addEventListener('mouseover', dodgeNoButton);
+        noBtn.addEventListener('click', dodgeNoButton);
+
+        yesBtn.addEventListener('click', () => {
+            playChime([523.25, 659.25, 783.99, 1046.50]);
+            launchLoveConfetti();
+            switchStage('stage-3', 'stage-4');
+        });
+
+        // --- 7. STAGE 4: BIRTHDAY CAKE BLOW & GRAND FINALE ---
+        function launchLoveConfetti() {
+            if (typeof confetti === 'undefined') return;
+
+            const colors = ['#ff4d6d', '#ff8fa3', '#ffb3c1', '#ffd166', '#f4acb7', '#ffffff'];
+
+            confetti({
+                particleCount: 85,
+                spread: 75,
+                origin: { y: 0.6 },
+                colors: colors
+            });
+
+            setTimeout(() => {
+                confetti({
+                    particleCount: 50,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 50,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: colors
+                });
+            }, 300);
+        }
+
+        // Interactive Birthday Candle Blow
+        const blowCandleBtn = document.getElementById('blow-candle-btn');
+        const cakeSvg = document.getElementById('birthday-cake-svg');
+        const cakeFlame = document.getElementById('cake-flame');
+        const smokePuffs = [
+            document.getElementById('smoke-1'),
+            document.getElementById('smoke-2'),
+            document.getElementById('smoke-3')
+        ];
+        const wishGrantedText = document.getElementById('wish-granted-text');
+        let candleBlown = false;
+
+        function blowOutCandle() {
+            if (candleBlown) return;
+            candleBlown = true;
+
+            cakeFlame.classList.add('blown-out');
+            smokePuffs.forEach(puff => puff.classList.add('active'));
+
+            blowCandleBtn.textContent = "🎉 Wish Made! Happy Birthday Tanisha! 🎉";
+            blowCandleBtn.classList.remove('bg-amber-400', 'hover:bg-amber-500', 'text-rose-950');
+            blowCandleBtn.classList.add('bg-rose-100', 'text-rose-600');
+            wishGrantedText.classList.remove('hidden');
+
+            playChime([523.25, 659.25, 783.99, 987.77, 1046.50]);
+            launchLoveConfetti();
+
+            for (let i = 0; i < 12; i++) {
+                setTimeout(createFloatingHeart, i * 90);
+            }
+        }
+
+        blowCandleBtn.addEventListener('click', blowOutCandle);
+        cakeSvg.addEventListener('click', blowOutCandle);
+
+        // Giant Birthday Hug Button
+        const hugBtn = document.getElementById('hug-btn');
+        const toast = document.getElementById('toast');
+        let toastTimeout;
+
+        hugBtn.addEventListener('click', () => {
+            playChime([659.25, 783.99, 987.77, 1318.51]);
+            launchLoveConfetti();
+
+            for (let i = 0; i < 14; i++) {
+                setTimeout(createFloatingHeart, i * 75);
+            }
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        });
+
+        // Replay Functionality
+        document.getElementById('replay-btn').addEventListener('click', () => {
+            envelopeOpened = false;
+            envelope.classList.remove('open');
+            openEnvelopeBtn.textContent = "Tap to Open Your Birthday Card 💌";
+            openEnvelopeBtn.classList.add('animate-pulse');
+
+            currentNoteIndex = 0;
+            updateNoteCard();
+
+            noTapCount = 0;
+            yesScale = 1;
+            yesBtn.style.transform = 'scale(1)';
+            noBtn.textContent = "No 🙈";
+            noBtn.style.position = 'static';
+            pleadingText.textContent = '';
+
+            candleBlown = false;
+            cakeFlame.classList.remove('blown-out');
+            smokePuffs.forEach(puff => puff.classList.remove('active'));
+            blowCandleBtn.textContent = "Make a Wish & Blow the Candle 🕯️";
+            blowCandleBtn.classList.add('bg-amber-400', 'hover:bg-amber-500', 'text-rose-950');
+            blowCandleBtn.classList.remove('bg-rose-100', 'text-rose-600');
+            wishGrantedText.classList.add('hidden');
+
+            switchStage('stage-4', 'stage-1');
+        });
+    </script>
+</body>
+</html>
+```
